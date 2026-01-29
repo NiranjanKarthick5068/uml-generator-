@@ -1,0 +1,47 @@
+{
+  "classDiagram": {
+    "classes": [
+      {
+        "name": "Product",
+        "attributes": ["+id: string", "+name: string", "+price: number"],
+        "methods": ["+getPrice()"],
+        "notes": "Represents sellable item"
+      },
+      {
+        "name": "CartItem",
+        "attributes": ["+quantity: number"],
+        "methods": ["+getSubtotal()"],
+        "notes": "Links Product and Cart"
+      },
+      {
+        "name": "Cart",
+        "attributes": ["+id: string", "+items: List<CartItem>"],
+        "methods": ["+addItem(productId, qty)", "+removeItem(productId)", "+getTotal()"],
+        "notes": "User shopping cart"
+      }
+    ],
+    "relationships": [
+      { "type": "association", "from": "Cart", "to": "CartItem", "label": "contains", "multiplicity": "1..*" },
+      { "type": "association", "from": "CartItem", "to": "Product", "label": "references", "multiplicity": "1" }
+    ]
+  },
+  "useCaseDiagram": {
+    "actors": [{ "id": "actor_customer", "name": "Customer", "type": "actor" }],
+    "useCases": [{ "id": "uc_browse", "name": "Browse Products" }, { "id": "uc_add_cart", "name": "Add Product to Cart" }, { "id": "uc_checkout", "name": "Checkout / Make Payment" }],
+    "associations": [{ "actor": "actor_customer", "useCase": "uc_browse" }, { "actor": "actor_customer", "useCase": "uc_add_cart" }, { "actor": "actor_customer", "useCase": "uc_checkout" }],
+    "systemBoundary": { "id": "system_ecommerce", "name": "E-Commerce System" }
+  },
+  "sequenceDiagram": {
+    "participants": [{ "id": "p_customer", "name": "Customer", "type": "actor" }, { "id": "p_ui", "name": "UI", "type": "component" }, { "id": "p_catalog", "name": "CatalogService", "type": "component" }, { "id": "p_cart", "name": "CartService", "type": "component" }, { "id": "p_tax", "name": "TaxService", "type": "component" }, { "id": "p_payment", "name": "PaymentService", "type": "component" }, { "id": "p_gateway", "name": "PaymentGateway", "type": "external" }],
+    "messages": [
+      { "from": "p_customer", "to": "p_ui", "message": "Browse products", "type": "call" },
+      { "from": "p_ui", "to": "p_catalog", "message": "listProducts()", "type": "call" },
+      { "from": "p_catalog", "to": "p_ui", "message": "productList", "type": "return" },
+      { "from": "p_ui", "to": "p_customer", "message": "render product list", "type": "return" }
+    ]
+  },
+  "meta": {
+    "confidence": 0.8,
+    "patternsDetected": ["browse", "cart", "tax", "payment"]
+  }
+}
